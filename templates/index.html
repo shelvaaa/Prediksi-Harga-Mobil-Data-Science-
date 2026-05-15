@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prediksi Harga Mobil</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ── ROOT TOKENS ── */
+    :root {
+      --bg-outer:   #bbc877;
+      --bg-card:    #f0e6c8;
+      --bg-result:  #ED6665;
+      --bg-btn:     #577c35;
+      --bg-input:   #ffffff;
+      --text-dark:  #121214;
+      --text-white: #ffffff;
+      --radius-lg:  22px;
+      --radius-md:  14px;
+      --radius-sm:  10px;
+      --shadow:     0 1px 32px rgba(90,35,5,.25);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-outer);
+      font-family: 'Nunito', sans-serif;
+      padding: 24px;
+    }
+
+    .wrapper {
+      background: var(--bg-outer);
+      border-radius: 32px;
+      padding: 22px;
+      box-shadow: inset 0 4px 18px rgba(0,0,0,.18), var(--shadow);
+      max-width: 960px;
+      width: 100%;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 28px 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.3rem;
+      color: var(--text-dark);
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    /* ── FORM STYLES ── */
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: .75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--text-dark);
+      margin-bottom: 4px;
+    }
+    .field input {
+      width: 100%;
+      padding: 10px 14px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      font-size: .95rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      outline: none;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,.05);
+    }
+
+    .btn-predict {
+      width: 100%;
+      margin-top: 10px;
+      padding: 15px;
+      background: var(--bg-btn);
+      color: white;
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-predict:hover { transform: translateY(-2px); opacity: 0.9; }
+
+    /* ── RESULT & HISTORY ── */
+    .right-col { display: flex; flex-direction: column; gap: 18px; }
+
+    .price-box {
+      background: var(--bg-result);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      text-align: center;
+      color: white;
+      margin-bottom: 20px;
+    }
+    .price-usd { font-family: 'Fredoka One', cursive; font-size: 2.2rem; }
+    .price-idr { font-size: 0.9rem; opacity: 0.9; font-weight: 700; }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: .78rem;
+      margin-bottom: 6px;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+    .summary-row span:last-child { color: var(--bg-btn); font-weight: 800; }
+
+    .history-section {
+      margin-top: 20px;
+      border-top: 2px dashed rgba(92, 45, 26, 0.15);
+      padding-top: 15px;
+    }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      background: rgba(255,255,255,0.4);
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      font-size: 0.75rem;
+      border-left: 4px solid var(--bg-result);
+    }
+
+    .credit-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .credit-name { font-family: 'Fredoka One', cursive; color: var(--text-dark); }
+
+    #toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px);
+      background: #5c2d1a; color: white; padding: 12px 25px; border-radius: 50px;
+      transition: 0.3s; z-index: 1000; font-weight: 700;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    .spinner {
+      width: 25px; height: 25px; border: 3px solid rgba(255,255,255,0.3);
+      border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<div class="wrapper">
+  <div class="grid">
+    
+    <div class="card">
+      <h2 class="card-title">Prediksi Harga Mobil:</h2>
+      <div class="field">
+        <label>Power Perf Factor (HP)</label>
+        <input type="number" id="ppf" placeholder="Contoh: 150">
+      </div>
+      <div class="field">
+        <label>Resale Value (k USD)</label>
+        <input type="number" id="yrv" placeholder="Contoh: 20.5">
+      </div>
+      <div class="field">
+        <label>Engine Size (L)</label>
+        <input type="number" id="es" placeholder="Contoh: 2.4">
+      </div>
+      <div class="field">
+        <label>Curb Weight (lbs)</label>
+        <input type="number" id="cw" placeholder="Contoh: 3000">
+      </div>
+      <div class="field">
+        <label>Fuel Capacity (Gal)</label>
+        <input type="number" id="fc" placeholder="Contoh: 18.5">
+      </div>
+      <button class="btn-predict" id="btnPredict" onclick="predict()">PREDIKSI HARGA</button>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <h2 class="card-title">Perkiraan Harga Mobil :</h2>
+        
+        <div class="price-box">
+          <div class="price-usd" id="priceUsd">$0</div>
+          <div class="price-idr" id="priceIdr">Rp 0</div>
+        </div>
+
+        <div class="summary">
+          <div class="summary-row"><span>Power Factor</span> <span id="s-ppf">—</span></div>
+          <div class="summary-row"><span>Resale Value</span> <span id="s-yrv">—</span></div>
+          <div class="summary-row"><span>Engine Size</span> <span id="s-es">—</span></div>
+          <div class="summary-row"><span>Curb Weight</span> <span id="s-cw">—</span></div>
+          <div class="summary-row"><span>Fuel Cap</span> <span id="s-fc">—</span></div>
+        </div>
+
+        <div class="history-section">
+          <div class="card-title" style="font-size: 0.85rem; margin-bottom: 10px;">Riwayat Prediksi</div>
+          <div id="historyList">
+            <div style="text-align: center; opacity: 0.5; font-size: 0.75rem;">Belum ada riwayat</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="credit-card">
+        <div style="font-size: 0.65rem; font-weight: 800; opacity: 0.6;">SISTEM INI DIBUAT OLEH:</div>
+        <div class="credit-name">Shelva Nur Fatimah</div>
+        <div class="credit-nim" style="font-weight: 800; color: var(--bg-btn);">237006069</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast">Notifikasi</div>
+
+<script>
+let historyData = [];
+
+async function predict() {
+    const btn = document.getElementById("btnPredict");
+    const pUsd = document.getElementById("priceUsd");
+    const pIdr = document.getElementById("priceIdr");
+
+    // Ambil data (ID disesuaikan dengan HTML)
+    const payload = {
+        power_perf_factor: document.getElementById("ppf").value,
+        year_resale_value: document.getElementById("yrv").value,
+        engine_size: document.getElementById("es").value,
+        curb_weight: document.getElementById("cw").value,
+        fuel_capacity: document.getElementById("fc").value
+    };
+
+    // Validasi
+    if (Object.values(payload).some(v => v === "")) {
+        showToast("Lengkapi semua kolom input!");
+        return;
+    }
+
+    btn.disabled = true;
+    pUsd.innerHTML = '<div class="spinner"></div>';
+
+    try {
+        const response = await fetch("/predict", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+
+        if (result.prediction !== undefined) {
+            const valUSD = result.prediction * 1000;
+            const valIDR = valUSD * 15700; // Asumsi Kurs
+
+            // Update UI Utama
+            pUsd.innerText = "$" + valUSD.toLocaleString('en-US', {maximumFractionDigits: 0});
+            pIdr.innerText = "Rp " + valIDR.toLocaleString('id-ID', {maximumFractionDigits: 0});
+
+            // Update Detail Table
+            document.getElementById("s-ppf").innerText = payload.power_perf_factor;
+            document.getElementById("s-yrv").innerText = payload.year_resale_value;
+            document.getElementById("s-es").innerText  = payload.engine_size;
+            document.getElementById("s-cw").innerText  = payload.curb_weight;
+            document.getElementById("s-fc").innerText  = payload.fuel_capacity;
+
+            // Update Riwayat
+            addHistory(valUSD, payload.power_perf_factor);
+
+        } else {
+            showToast("Gagal: " + result.error);
+            pUsd.innerText = "Error";
+        }
+    } catch (err) {
+        showToast("Gagal terhubung ke server Flask!");
+        pUsd.innerText = "Error";
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+function addHistory(price, ppf) {
+    const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    historyData.unshift({ price, ppf, time });
+    
+    if (historyData.length > 4) historyData.pop();
+
+    const list = document.getElementById("historyList");
+    list.innerHTML = historyData.map(item => `
+        <div class="history-item">
+            <span><b>$${item.price.toLocaleString()}</b> <small>(PPF: ${item.ppf})</small></span>
+            <span style="opacity: 0.6;">${item.time}</span>
+        </div>
+    `).join('');
+}
+
+function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.innerText = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 3000);
+}
+</script>
+
+</body>
+</html>
